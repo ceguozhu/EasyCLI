@@ -383,48 +383,78 @@ async fn check_version_and_download(
     window
         .emit("download-status", json!({"status": "checking"}))
         .ok();
-    let release = fetch_latest_release(proxy.clone())
-        .await
-        .map_err(|e| e.to_string())?;
-    let latest = release.tag_name.trim_start_matches('v').to_string();
-
     if let Some((ver, path)) = local {
-        let cmp = compare_versions(&ver, &latest);
         ensure_config(&path).map_err(|e| e.to_string())?;
-        if cmp >= 0 {
-            window
-                .emit(
-                    "download-status",
-                    json!({"status": "latest", "version": ver}),
-                )
-                .ok();
-            return Ok(json!(OpResult {
-                success: true,
-                error: None,
-                path: Some(path.to_string_lossy().to_string()),
-                version: Some(ver),
-                needsUpdate: Some(false),
-                isLatest: Some(true),
-                latestVersion: None
-            }));
-        } else {
-            window
-                .emit(
-                    "download-status",
-                    json!({"status": "update-available", "version": ver, "latest": latest}),
-                )
-                .ok();
-            return Ok(json!(OpResult {
-                success: true,
-                error: None,
-                path: Some(path.to_string_lossy().to_string()),
-                version: Some(ver),
-                needsUpdate: Some(true),
-                isLatest: Some(false),
-                latestVersion: Some(latest)
-            }));
+        match fetch_latest_release(proxy.clone()).await {
+            Ok(release) => {
+                let latest = release.tag_name.trim_start_matches('v').to_string();
+                let cmp = compare_versions(&ver, &latest);
+                if cmp >= 0 {
+                    window
+                        .emit(
+                            "download-status",
+                            json!({"status": "latest", "version": ver}),
+                        )
+                        .ok();
+                    return Ok(json!(OpResult {
+                        success: true,
+                        error: None,
+                        path: Some(path.to_string_lossy().to_string()),
+                        version: Some(ver),
+                        needsUpdate: Some(false),
+                        isLatest: Some(true),
+                        latestVersion: None
+                    }));
+                } else {
+                    window
+                        .emit(
+                            "download-status",
+                            json!({"status": "update-available", "version": ver, "latest": latest}),
+                        )
+                        .ok();
+                    return Ok(json!(OpResult {
+                        success: true,
+                        error: None,
+                        path: Some(path.to_string_lossy().to_string()),
+                        version: Some(ver),
+                        needsUpdate: Some(true),
+                        isLatest: Some(false),
+                        latestVersion: Some(latest)
+                    }));
+                }
+            }
+            Err(err) => {
+                eprintln!(
+                    "[VERSION_CHECK] failed to fetch latest release, falling back to local version {}: {}",
+                    ver, err
+                );
+                window
+                    .emit(
+                        "download-status",
+                        json!({"status": "latest", "version": ver, "fallback": true}),
+                    )
+                    .ok();
+                return Ok(json!(OpResult {
+                    success: true,
+                    error: None,
+                    path: Some(path.to_string_lossy().to_string()),
+                    version: Some(ver),
+                    needsUpdate: Some(false),
+                    isLatest: Some(true),
+                    latestVersion: None
+                }));
+            }
         }
     }
+
+    let release = fetch_latest_release(proxy.clone()).await.map_err(|e| {
+        format!(
+            "Failed to fetch latest release and no local CLIProxyAPI installation was found: {}",
+            e
+        )
+    })?;
+    let latest = release.tag_name.trim_start_matches('v').to_string();
+
     // No local found
     Ok(json!(OpResult {
         success: true,

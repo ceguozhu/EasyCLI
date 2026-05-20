@@ -10,10 +10,11 @@ const confirmDelete = document.getElementById('confirm-delete');
 
 // State
 let confirmCallback = null;
+const translateConfirmText = (message) => window.EasyCLII18n?.translate ? window.EasyCLII18n.translate(message) : message;
 
 function showConfirmDialog(title, message, callback) {
-    confirmTitle.textContent = title;
-    confirmMessage.textContent = message;
+    confirmTitle.textContent = translateConfirmText(title);
+    confirmMessage.textContent = translateConfirmText(message);
     confirmCallback = callback;
     confirmModal.classList.add('show');
 }

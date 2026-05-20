@@ -3,10 +3,11 @@
 
 // Toast element for notifications
 const errorToast = document.getElementById('error-toast');
+const translateUiText = (message) => window.EasyCLII18n?.translate ? window.EasyCLII18n.translate(message) : message;
 
 // Show error message in toast
 function showError(message) {
-    errorToast.textContent = message;
+    errorToast.textContent = translateUiText(message);
     errorToast.style.background = '#dc2626';
     errorToast.style.boxShadow = '0 4px 12px rgba(220, 38, 38, 0.3)';
     errorToast.classList.add('show');
@@ -21,7 +22,7 @@ function showError(message) {
 function showSuccessMessage(message) {
     errorToast.style.background = '#10b981';
     errorToast.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.3)';
-    errorToast.textContent = message;
+    errorToast.textContent = translateUiText(message);
     errorToast.classList.add('show');
 
     // Hide after 2 seconds and reset style

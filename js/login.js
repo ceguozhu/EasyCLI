@@ -516,6 +516,7 @@ document.addEventListener('click', (e) => {
 // Toast queue management
 let toastQueue = [];
 let isShowingToast = false;
+const translateLoginText = (message) => window.EasyCLII18n?.translate ? window.EasyCLII18n.translate(message) : message;
 
 function showError(message) {
     addToQueue('error', message);
@@ -542,7 +543,7 @@ function showNextToast() {
     const { type, message } = toastQueue.shift();
     const toast = type === 'error' ? errorToast : successToast;
 
-    toast.textContent = message;
+    toast.textContent = translateLoginText(message);
     toast.classList.add('show');
 
     // Hide after 3 seconds
