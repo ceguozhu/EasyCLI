@@ -2,13 +2,14 @@
 
 [English Version | 英文文档](README.md)
 
-EasyCLI 是一个基于 Tauri v2 的桌面图形界面，用于在本地或远程模式下管理和操作 CLIProxyAPI。最近的更新将框架从 Electron 迁移到 Tauri，新增托盘（最小化到托盘）行为，并在登录流程中加入下载更新时的代理支持。
+EasyCLI 是一个基于 Tauri v2 的桌面图形界面，用于在本地或远程模式下管理和操作 CLIProxyAPI。最近的更新将框架从 Electron 迁移到 Tauri，新增托盘（最小化到托盘）行为，在登录流程中加入下载更新时的代理支持，并为核心界面提供默认中文化体验。
 
 上游项目地址：https://github.com/luispater/CLIProxyAPI
 
 ## 功能特性
 - 本地 / 远程双模式，快捷切换。
 - 自动检测、按系统架构下载并解压最新 CLIProxyAPI。
+- 登录页、设置页、常用弹窗和运行时提示默认中文化。
 - 在 `~/cliproxyapi` 目录维护版本与配置并自动初始化配置文件。
 - 使用口令（secret key）进行远程管理鉴权。
 - 系统托盘：提供“打开设置”和“退出”；当本地进程运行时关闭窗口会最小化到托盘。
@@ -36,6 +37,7 @@ EasyCLI 是一个基于 Tauri v2 的桌面图形界面，用于在本地或远�
   - Windows arm64：`CLIProxyAPI_<ver>_windows_arm64.zip`
 - 解压到 `~/cliproxyapi/<version>/`，写入 `~/cliproxyapi/version.txt`；若存在 `config.example.yaml` 则复制为 `config.yaml`。
 - 登录页可配置下载代理：支持 `http://`、`https://`、`socks5://`（可携带用户名密码）。
+- 如果最新版本检查失败，但本地已经存在可用的 CLIProxyAPI 安装，EasyCLI 会自动回退到本地版本继续启动本地模式。
 
 ### 托盘与窗口行为
 - 托盘菜单：打开设置、退出。
@@ -69,6 +71,7 @@ npm run build
 - 本地模式
   - 登录页可选填代理（HTTP/HTTPS/SOCKS5）以便下载更新。
   - 若 CLI 缺失或版本过旧，确认更新；可视化显示进度。
+  - 如果 GitHub 最新版本检查不可用，但本机已有可用安装，EasyCLI 会继续使用本地版本启动。
   - 按提示设置 `remote-management.secret-key` 以启用管理接口。
   - 应用启动并监控本地进程；托盘常驻以便快捷操作。
 - 远程模式
@@ -84,6 +87,7 @@ npm run build
 
 ## 疑难排查
 - 无法获取最新版本：在登录页配置代理（支持 HTTP/HTTPS/SOCKS5）后重试。
+- 无法获取最新版本但仍希望启动本地模式：确认 `~/cliproxyapi/version.txt` 和对应版本目录都存在；存在时 EasyCLI 可回退到本地安装继续运行。
 - 找不到匹配资产：根据上文列出的文件名确认 OS/arch 是否匹配。
 - 回调端口占用：Gemini(8085) / Claude(54545) / Codex(1455) 需要空闲端口；关闭冲突应用后重试。
 - 窗口“消失”：本地进程运行时关闭窗口会最小化到托盘；通过托盘菜单重新打开或退出。

@@ -2,13 +2,14 @@
 
 [中文文档 | Chinese Version](README_CN.md)
 
-EasyCLI is a Tauri v2-based desktop GUI for managing and operating CLIProxyAPI in Local or Remote mode. Recent updates migrate the app from Electron to Tauri, add a system tray with hide-to-tray behavior, and introduce proxy support during the local download/update flow.
+EasyCLI is a Tauri v2-based desktop GUI for managing and operating CLIProxyAPI in Local or Remote mode. Recent updates migrate the app from Electron to Tauri, add a system tray with hide-to-tray behavior, introduce proxy support during the local download/update flow, and provide a Chinese-localized default UI for core screens.
 
 Upstream project: https://github.com/luispater/CLIProxyAPI
 
 ## Features
 - Local and Remote modes with quick switching.
 - Auto-detect, download, and extract the latest CLIProxyAPI release per OS/arch.
+- Default Chinese UI for the login page, settings page, dialogs, and common runtime messages.
 - Version tracking under `~/cliproxyapi` and automatic config bootstrap.
 - Secure remote management via password (secret key).
 - System tray: Open Settings and Quit; closing the window hides to tray when the local process is running.
@@ -36,6 +37,7 @@ Upstream project: https://github.com/luispater/CLIProxyAPI
   - Windows arm64: `CLIProxyAPI_<ver>_windows_arm64.zip`
 - Extracts to `~/cliproxyapi/<version>/`, writes `~/cliproxyapi/version.txt`, and ensures `config.yaml` (copied from `config.example.yaml` if present).
 - Optional proxy for GitHub downloads: supports `http://`, `https://`, `socks5://` (with or without auth).
+- If the latest release check fails but a local CLIProxyAPI install already exists, EasyCLI falls back to the local version so Local mode can still start.
 
 ### System Tray & Window Behavior
 - Tray menu: Open Settings, Quit.
@@ -69,6 +71,7 @@ Artifacts are placed under `src-tauri/target/release/bundle/` (e.g., `.dmg`/`.ap
 - Local Mode
   - Optionally set a proxy in the login screen to download via HTTP/HTTPS/SOCKS5.
   - If the CLI is missing/outdated, confirm update; progress is shown.
+  - If the GitHub latest-release check is unavailable, EasyCLI will continue with the existing local install when one is present.
   - When prompted, set `remote-management.secret-key` for management endpoints.
   - The app starts and monitors the local process; tray remains available.
 - Remote Mode
@@ -84,6 +87,7 @@ Artifacts are placed under `src-tauri/target/release/bundle/` (e.g., `.dmg`/`.ap
 
 ## Troubleshooting
 - Cannot fetch latest release: set a proxy in Login (supports HTTP/HTTPS/SOCKS5) and retry.
+- Cannot fetch latest release but Local mode should still work: ensure `~/cliproxyapi/version.txt` and the extracted local version directory both exist; EasyCLI can fall back to the local install when they are present.
 - Asset not found: ensure your OS/arch matches the expected filenames listed above.
 - Callback server port in use: Gemini(8085)/Claude(54545)/Codex(1455) must be free; close conflicting apps or retry.
 - Hidden to tray: use the tray menu to re-open Settings or Quit.
